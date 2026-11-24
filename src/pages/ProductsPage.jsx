@@ -67,6 +67,7 @@ export default function ProductPage(){
                                     title={product.title} 
                                     price={product.price}
                                     category={product.category}
+                                    product_id={product.id}
                                 />
                         )
                     )}

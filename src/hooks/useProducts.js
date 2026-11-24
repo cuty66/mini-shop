@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getProducts, addProduct } from "../api/products";
+import { getProducts, addProduct, deleteProduct, updateProduct } from "../api/products";
 
 export default function useProducts(){
     const queryClient = useQueryClient();
@@ -32,6 +32,74 @@ export default function useProducts(){
     });
 
 
+    const {
+        mutate: mutateDel,
+        isPending: isDeletePending,
+        isSuccess : isDeleteSuccess,
+        reset: resetDel
+    } = useMutation({
+        mutationFn: deleteProduct,
+        onSuccess: (data, productId) => {
+            // queryClient.invalidateQueries({
+            //     queryKey: ["products"],
+            // });
+            queryClient.setQueryData(["products"], (oldData) => {
+                const deletedProducts = oldData.products.filter((item) => item.id !== productId);
+
+                return {
+                    ...oldData,
+                    products: deletedProducts
+                }
+            });
+            setTimeout(() => {
+                resetDel();
+            }, 2000);
+        },
+        onError: (error) => {
+            console.log(error)
+        }
+    });
+
+
+    const {
+        mutate: mutateUpdate, 
+        isPending: isUpdatePending,
+        isSuccess : isUpdateSuccess,
+        reset: resetUpdate
+    } = useMutation({
+        mutationFn: ({productId, updatedProduct}) => {
+            return updateProduct(productId, updatedProduct)
+        },
+        onMutate: (variables) => {
+            console.log("1 - onMutate");
+
+            return {
+                productId: variables.productId
+            };
+        },
+        onSuccess: (data, variables, context) => {
+            console.log("context:", context);
+            queryClient.setQueryData(["products"], (oldData) => {
+                const updatedProducts = oldData.products.map((item) => {
+                    if(item.id === data.id) return data;
+
+                    return item
+                });
+                
+                return {
+                    ...oldData,
+                    products: updatedProducts
+                }
+
+            })
+            setTimeout(() => {
+                resetUpdate();
+            }, 2000)
+        },
+       
+    })
+
+
     return {
         data, 
         isLoading, 
@@ -42,5 +110,13 @@ export default function useProducts(){
         isPending,
         isMutationError,
         isSuccess,
+        mutateDel,
+        isDeletePending,
+        isDeleteSuccess,
+        resetDel,
+        mutateUpdate,
+        isUpdatePending,
+        isUpdateSuccess,
+        resetUpdate
     }
 }

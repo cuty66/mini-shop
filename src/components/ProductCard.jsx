@@ -1,17 +1,59 @@
-export default function ProductCard({title, category, price}) {
+import { useState } from "react";
+import useProducts from "../hooks/useProducts";
+export default function ProductCard({title, category, price, product_id}) {
+    const {
+        mutateDel,
+        isDeletePending,
+        isDeleteSuccess,
+        mutateUpdate,
+        isUpdatePending,
+        isUpdateSuccess
+    } = useProducts();
+
+    const [isEditing, setIsEditing] = useState(false);
+    const [editTitle, setEditTitle] = useState(title);
+    const [editPrice, setEditPrice] = useState(price);
     return(
-        <div className="product-card">
-            <div className="product-card_inner">
-                <h3 className="product-card_title">
-                    {title}
-                </h3>
-                <span className="category">
-                    {category}
-                </span>
-                <div className="product-card_price">
-                    <span>{price}</span>
+        <>
+            <div className="product-card">
+                <div className="product-card_inner">
+                    <h3 className="product-card_title">
+                        {title}
+                    </h3>
+                    <span className="category">
+                        {category}
+                    </span>
+                    <div className="product-card_price">
+                        <span>{price}</span>
+                    </div>
+                    <button onClick={() => {mutateDel(product_id)}}>
+                        {isDeletePending ? 'Loading' : isDeleteSuccess ? 'Deleted !' : 'Delete'}
+                    </button>
+
+                    <button onClick={() => setIsEditing(true)}>
+                        Update
+                    </button>
                 </div>
             </div>
-        </div>
+
+            {isEditing && (
+                <form onSubmit={(e) => e.preventDefault()}>
+                    <input type="text" value={editTitle} onChange={(e) => {setEditTitle(e.target.value)}} />
+                    <input type="text" value={editPrice} onChange={(e) => {setEditPrice(e.target.value)}} />
+                    <div>
+                        <button onClick={() => {mutateUpdate({
+                            productId: product_id,
+                            updatedProduct: {
+                                title: editTitle,
+                                price: editPrice
+                            }
+                        })}}>
+                            {isUpdatePending ? 'Loading' : isUpdateSuccess ? 'Submited!' : 'Save'}
+                        </button>
+                        <button onClick={() => setIsEditing(false)}>Cancel</button>
+                    </div>
+                </form>
+            )}
+        </>
     )
 };
