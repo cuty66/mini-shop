@@ -41,13 +41,22 @@ export default function ProductCard({title, category, price, product_id}) {
                     <input type="text" value={editTitle} onChange={(e) => {setEditTitle(e.target.value)}} />
                     <input type="text" value={editPrice} onChange={(e) => {setEditPrice(e.target.value)}} />
                     <div>
-                        <button onClick={() => {mutateUpdate({
-                            productId: product_id,
-                            updatedProduct: {
-                                title: editTitle,
-                                price: editPrice
-                            }
-                        })}}>
+                        <button onClick={() => {
+                            mutateUpdate(
+                                {
+                                    productId: product_id,
+                                    updatedProduct: {
+                                        title: editTitle,
+                                        price: editPrice
+                                    }
+                                },
+                                {
+                                    onSuccess: () => {
+                                        setIsEditing(false);
+                                    }
+                                }
+                            );
+                        }}>
                             {isUpdatePending ? 'Loading' : isUpdateSuccess ? 'Submited!' : 'Save'}
                         </button>
                         <button onClick={() => setIsEditing(false)}>Cancel</button>

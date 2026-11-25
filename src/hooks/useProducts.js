@@ -72,13 +72,33 @@ export default function useProducts(){
         },
         onMutate: (variables) => {
             console.log("1 - onMutate");
+            const oldData = queryClient.getQueryData(["products"]);
+            const previousData = oldData;
+            console.log(previousData);
 
+            queryClient.setQueryData(["products"], (oldData) => {
+                return {
+                    ...oldData,
+                    products: oldData.products.map((item) => {
+                        if (item.id === variables.productId) {
+                            return {
+                                ...item,
+                                ...variables.updatedProduct
+                            };
+                        }
+
+                        return item;
+                    })
+                };
+            });
+            // throw new Error("Test Optimistic Error");
             return {
-                productId: variables.productId
+                previousData
+                // productId: variables.productId
             };
         },
         onSuccess: (data, variables, context) => {
-            console.log("context:", context);
+            // console.log("context:", context);
             queryClient.setQueryData(["products"], (oldData) => {
                 const updatedProducts = oldData.products.map((item) => {
                     if(item.id === data.id) return data;
@@ -92,10 +112,18 @@ export default function useProducts(){
                 }
 
             })
+
+            console.log("server data:", data);
+
             setTimeout(() => {
                 resetUpdate();
             }, 2000)
         },
+
+        onError: (error, variables, context) => {
+            queryClient.setQueryData(["products"], context.previousData);
+            console.log("context:", context);
+        }
        
     })
 
