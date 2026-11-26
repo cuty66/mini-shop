@@ -1,6 +1,6 @@
 import { useState } from "react";
-import useProducts from "../hooks/useProducts";
-export default function ProductCard({title, category, price, product_id}) {
+import useProductMutations from "../hooks/useProductMutations";
+export default function ProductCard({title, category, price, product_id, page}) {
     const {
         mutateDel,
         isDeletePending,
@@ -8,7 +8,7 @@ export default function ProductCard({title, category, price, product_id}) {
         mutateUpdate,
         isUpdatePending,
         isUpdateSuccess
-    } = useProducts();
+    } = useProductMutations();
 
     const [isEditing, setIsEditing] = useState(false);
     const [editTitle, setEditTitle] = useState(title);
@@ -26,7 +26,12 @@ export default function ProductCard({title, category, price, product_id}) {
                     <div className="product-card_price">
                         <span>{price}</span>
                     </div>
-                    <button onClick={() => {mutateDel(product_id)}}>
+                    <button onClick={() => {
+                        mutateDel({
+                            productId: product_id,
+                            page: page
+                        })
+                    }}>
                         {isDeletePending ? 'Loading' : isDeleteSuccess ? 'Deleted !' : 'Delete'}
                     </button>
 
@@ -45,6 +50,7 @@ export default function ProductCard({title, category, price, product_id}) {
                             mutateUpdate(
                                 {
                                     productId: product_id,
+                                    page: page,
                                     updatedProduct: {
                                         title: editTitle,
                                         price: editPrice

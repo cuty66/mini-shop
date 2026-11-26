@@ -1,6 +1,6 @@
-export async function getProducts() {
+export async function getProducts({limit, skip}) {
     try {
-        const response = await fetch('https://dummyjson.com/products');
+        const response = await fetch(`https://dummyjson.com/products?limit=${limit}&skip=${skip}`);
             if (!response.ok) {
             throw new Error("Failed to fetch products");
         }

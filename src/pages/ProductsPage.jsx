@@ -5,6 +5,8 @@ import useProducts from "../hooks/useProducts";
 export default function ProductPage(){
     const [title, setTitle] = useState("");
     const [price, setPrice] = useState("");
+    const [page, setPage] = useState(1);
+    console.log("page:", page);
     const {    
     data,
     isLoading,
@@ -14,7 +16,7 @@ export default function ProductPage(){
     reset,
     isPending,
     isMutationError,
-    isSuccess} = useProducts();
+    isSuccess } = useProducts(page);
 
     if (isLoading) {
         return <p>Loading...</p>;
@@ -68,9 +70,18 @@ export default function ProductPage(){
                                     price={product.price}
                                     category={product.category}
                                     product_id={product.id}
+                                    page={page}
                                 />
                         )
                     )}
+                </div>
+
+                <div>
+                    <button onClick={() => setPage(page - 1)}>Previous</button>
+
+                    <span>{page}</span>
+
+                    <button onClick={() => setPage(page + 1)}>Next</button>
                 </div>
             </div>
         </div>
