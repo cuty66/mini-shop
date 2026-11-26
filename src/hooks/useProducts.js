@@ -39,24 +39,38 @@ export default function useProducts(){
         reset: resetDel
     } = useMutation({
         mutationFn: deleteProduct,
-        onSuccess: (data, productId) => {
-            // queryClient.invalidateQueries({
-            //     queryKey: ["products"],
-            // });
+        onMutate: (variables) => {
+            console.log('Optimistic Onmutate', variables);
+            const oldData = queryClient.getQueryData(["products"]);
+            console.log('oldData', oldData);
+
+            const previousData = oldData;
+
             queryClient.setQueryData(["products"], (oldData) => {
-                const deletedProducts = oldData.products.filter((item) => item.id !== productId);
+                const deletedProducts = oldData.products.filter((item) => item.id !== variables);
 
                 return {
                     ...oldData,
                     products: deletedProducts
                 }
+            })
+
+            return {
+                previousData
+            }
+        },
+        onSuccess: (data, productId) => {
+            queryClient.invalidateQueries({
+                queryKey: ["products"]
             });
+            
             setTimeout(() => {
                 resetDel();
             }, 2000);
         },
-        onError: (error) => {
-            console.log(error)
+        onError: (error, variables, context) => {
+            queryClient.setQueryData(["products"], context.previousData)
+            console.log(error);
         }
     });
 
@@ -91,10 +105,8 @@ export default function useProducts(){
                     })
                 };
             });
-            // throw new Error("Test Optimistic Error");
             return {
                 previousData
-                // productId: variables.productId
             };
         },
         onSuccess: (data, variables, context) => {
