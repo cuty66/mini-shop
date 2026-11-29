@@ -1,22 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import ProductCard from "../components/ProductCard";
-import useProducts from "../hooks/useProducts";
+import useProducts, {
+    getProductsQueryOptions
+} from "../hooks/useProducts";
 
 export default function ProductPage(){
+    const queryClient = useQueryClient();
     const [title, setTitle] = useState("");
     const [price, setPrice] = useState("");
     const [page, setPage] = useState(1);
-    console.log("page:", page);
+    // const [isActive, setIsActive] = useState();
+
     const {    
     data,
     isLoading,
     isError,
+    isFetching,
     refetch,
     mutate,
-    reset,
     isPending,
     isMutationError,
     isSuccess } = useProducts(page);
+
+    const totalPages = Math.ceil(data?.total / 10);
+    const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1)
+    useEffect(() => {
+        if (page < totalPages) {
+            queryClient.prefetchQuery(
+                getProductsQueryOptions(page + 1)
+            );
+        }
+
+        if (page > 1) {
+            queryClient.prefetchQuery(
+                getProductsQueryOptions(page - 1)
+            );
+        }
+    }, [page, totalPages, queryClient]);
 
     if (isLoading) {
         return <p>Loading...</p>;
@@ -60,6 +81,7 @@ export default function ProductPage(){
                      {isPending ? "Adding..." : isSuccess ? "Added" : "Add Product"}
                 </button>
                 {isMutationError && <p>Failed to add product</p>}
+                {isFetching && <p>Updating...</p>}
                 <div className="product-list">
                     {   
                         data && data?.products.length > 0 && (
@@ -76,12 +98,17 @@ export default function ProductPage(){
                     )}
                 </div>
 
-                <div>
-                    <button onClick={() => setPage(page - 1)}>Previous</button>
-
-                    <span>{page}</span>
-
-                    <button onClick={() => setPage(page + 1)}>Next</button>
+                <div className="pagination">
+                    <button 
+                    disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+                    {pageNumbers.length > 0 && pageNumbers.map(num => 
+                        <span 
+                        className={`page-number ${page === num ? 'active' : '' } `} 
+                        onClick={() => setPage(num)}>{num}</span>
+                    )}
+                    <button 
+                    disabled={page===totalPages}
+                    onClick={() =>setPage(page + 1) }>Next</button>
                 </div>
             </div>
         </div>

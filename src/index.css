@@ -110,3 +110,25 @@ p {
   border: 1px solid #eee;
   border-radius: 12px;
 }
+
+.pagination {
+  display: flex;
+}
+.page-number {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 5px 8px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+}
+.page-number:hover {
+  background-color: #aa3bff;
+  color: #fff;
+}
+.page-number.active {
+  background-color: rgb(48, 8, 86);
+  color: #fff;
+}
