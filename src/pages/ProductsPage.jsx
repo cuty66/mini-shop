@@ -24,7 +24,37 @@ export default function ProductPage(){
     isSuccess } = useProducts(page);
 
     const totalPages = Math.ceil(data?.total / 10);
-    const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1)
+    // const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
+
+    const startPage = Math.max(2, page - 2);
+    const endPage = Math.min(totalPages - 1, page + 2);
+
+
+    const pageNumbers = [];
+    for (let i = startPage; i <= endPage; i++) {
+        pageNumbers.push(i);
+    }
+
+    const showLeftDots = startPage > 2;
+    const showRightDots = endPage < totalPages - 1;
+
+    const pageItems = [1];
+
+    if(showLeftDots) {
+        pageItems.push('...');
+    }
+
+    pageItems.push(...pageNumbers);
+
+    if(showRightDots) {
+        pageItems.push('...');
+    }
+
+    if (totalPages > 1) {
+        pageItems.push(totalPages);
+    }
+    
+
     useEffect(() => {
         if (page < totalPages) {
             queryClient.prefetchQuery(
@@ -101,10 +131,20 @@ export default function ProductPage(){
                 <div className="pagination">
                     <button 
                     disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-                    {pageNumbers.length > 0 && pageNumbers.map(num => 
-                        <span 
-                        className={`page-number ${page === num ? 'active' : '' } `} 
-                        onClick={() => setPage(num)}>{num}</span>
+                    {pageItems.length > 0 && pageItems.map((item, index) =>  
+                        item === "..." ? (
+                            <span key={index} className="page-number">
+                                ...
+                            </span>
+                        ): (
+                            <span
+                                key={index}
+                                className={`page-number ${page === item ? "active" : ""}`}
+                                onClick={() => setPage(item)}
+                            >
+                                {item}
+                            </span>
+                        )
                     )}
                     <button 
                     disabled={page===totalPages}
